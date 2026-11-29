@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LocalAIChat.App/LocalAIChat.App.csproj" />
+    <Project Path="src/LocalAIChat.Core/LocalAIChat.Core.csproj" />
+  </Folder>
+</Solution>
