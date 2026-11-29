@@ -15,6 +15,16 @@ dotnet run --project src/LocalAIChat.App   # run the desktop app
 
 There are no tests yet. When a test project is added, list its command here.
 
+## Workflow
+
+Work is tracked in GitHub issues and lands through pull requests.
+
+- Start from an issue: `gh issue view <N>` for the task and its acceptance checklist.
+- Branch from `main` as `<type>/<N>-short-name`, for example `feature/4-stream-tokens`. Types: `feature`, `fix`, `chore`, `docs`.
+- Keep each PR to one issue. Put `Closes #<N>` in the PR description (one keyword per issue) so the issue closes on merge.
+- The Build workflow must pass before merging.
+- Don't push directly to `main`, and don't merge PRs: the owner reviews and merges.
+
 ## Layout
 
 - `src/LocalAIChat.App`: Avalonia desktop UI. Views in `Views/`, view models in `ViewModels/`, models in `Models/`. `ViewLocator` maps `XxxViewModel` to `XxxView`.
