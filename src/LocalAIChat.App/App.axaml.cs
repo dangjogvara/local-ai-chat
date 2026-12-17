@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using LocalAIChat.App.ViewModels;
 using LocalAIChat.App.Views;
+using LocalAIChat.Core;
 
 namespace LocalAIChat.App;
 
@@ -19,7 +20,7 @@ public partial class App : Application
         {
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = new MainViewModel(new FakeChatService()),
             };
         }
 

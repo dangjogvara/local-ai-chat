@@ -1,7 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:LocalAIChat.App.ViewModels"
-        xmlns:models="using:LocalAIChat.App.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
@@ -37,7 +36,7 @@
         <ScrollViewer Grid.Row="0">
             <ItemsControl ItemsSource="{Binding Messages}">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:ChatMessage">
+                    <DataTemplate x:DataType="vm:MessageViewModel">
                         <Border Classes="message" Classes.user="{Binding IsUser}">
                             <TextBlock Text="{Binding Content}" TextWrapping="Wrap" />
                         </Border>
@@ -56,6 +55,13 @@
             <Button Grid.Column="1"
                     Content="Send"
                     Command="{Binding SendCommand}"
+                    IsVisible="{Binding !IsReplying}"
+                    VerticalAlignment="Bottom" />
+
+            <Button Grid.Column="1"
+                    Content="Stop"
+                    Command="{Binding StopCommand}"
+                    IsVisible="{Binding IsReplying}"
                     VerticalAlignment="Bottom" />
         </Grid>
     </Grid>
