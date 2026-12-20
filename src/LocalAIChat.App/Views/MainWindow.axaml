@@ -32,8 +32,14 @@
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="*,Auto" Margin="16" RowSpacing="12">
-        <ScrollViewer Grid.Row="0">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16" RowSpacing="12">
+        <TextBlock Grid.Row="0"
+                   Text="{Binding StatusMessage}"
+                   FontSize="12"
+                   Opacity="0.7"
+                   TextWrapping="Wrap" />
+
+        <ScrollViewer Grid.Row="1">
             <ItemsControl ItemsSource="{Binding Messages}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:MessageViewModel">
@@ -45,7 +51,7 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBox x:Name="InputBox" Grid.Column="0"
                      Text="{Binding InputText}"
                      PlaceholderText="Type a message..."

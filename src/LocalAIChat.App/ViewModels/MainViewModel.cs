@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,7 +12,6 @@ namespace LocalAIChat.App.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-
     private readonly IChatService _chatService;
     private CancellationTokenSource? _replyCts;
     public ObservableCollection<MessageViewModel> Messages { get; } = [];
@@ -25,15 +25,45 @@ public partial class MainViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(StopCommand))]
     public partial bool IsReplying { get; set; }
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SendCommand))]
+    public partial bool IsModelLoaded { get; set; }
+
+    [ObservableProperty] public partial string StatusMessage { get; set; } = "";
+
     public MainViewModel(IChatService chatService)
     {
         _chatService = chatService;
+        IsModelLoaded = chatService.IsLoaded;
     }
 
-    public MainViewModel() : this(new FakeChatService()) { }
+    public MainViewModel() : this(new FakeChatService())
+    {
+    }
+
+    public async Task LoadModelAsync(string modelPath)
+    {
+        StatusMessage = "Loading model ...";
+        IsModelLoaded = false;
+
+        try
+        {
+            await _chatService.LoadModelAsync(modelPath);
+            IsModelLoaded = _chatService.IsLoaded;
+            StatusMessage = $"Loaded: {Path.GetFileName(modelPath)}";
+        }
+        catch (ModelLoadException ex)
+        {
+            StatusMessage = $"Error: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Unexpected error loading model: {ex.Message}";
+        }
+    }
 
 
-    private bool CanSend() => !IsReplying && !string.IsNullOrWhiteSpace(InputText);
+    private bool CanSend() => IsModelLoaded && !IsReplying && !string.IsNullOrWhiteSpace(InputText);
 
     private bool CanStop() => IsReplying;
 
@@ -69,7 +99,10 @@ public partial class MainViewModel : ViewModelBase
         }
         catch (OperationCanceledException)
         {
-
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Error: {ex.Message}";
         }
         finally
         {
