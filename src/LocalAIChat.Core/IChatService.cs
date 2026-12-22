@@ -6,5 +6,5 @@ public interface IChatService : IDisposable
 
     Task LoadModelAsync(string modelPath, CancellationToken cancellationToken = default);
 
-    IAsyncEnumerable<string> StreamReplyAsync(IReadOnlyList<ChatMessage> history, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<string> StreamReplyAsync(IReadOnlyList<ChatMessage> history, GenerationSettings? settings = null, CancellationToken cancellationToken = default);
 }

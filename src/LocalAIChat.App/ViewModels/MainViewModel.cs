@@ -92,7 +92,7 @@ public partial class MainViewModel : ViewModelBase
         _replyCts = new CancellationTokenSource();
         try
         {
-            await foreach (var token in _chatService.StreamReplyAsync(history, _replyCts.Token))
+            await foreach (var token in _chatService.StreamReplyAsync(history, cancellationToken: _replyCts.Token))
             {
                 assistantMessage.Content += token;
             }

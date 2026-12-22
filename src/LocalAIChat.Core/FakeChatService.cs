@@ -11,7 +11,7 @@ public sealed class FakeChatService : IChatService
 
     public Task LoadModelAsync(string modelPath, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public async IAsyncEnumerable<string> StreamReplyAsync(IReadOnlyList<ChatMessage> history, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    public async IAsyncEnumerable<string> StreamReplyAsync(IReadOnlyList<ChatMessage> history, GenerationSettings? settings = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var lastUserMessage = history.
         LastOrDefault(m => m.Role == ChatRole.User)?.Content ?? "";

@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using LLama;
 using LLama.Common;
 using LLama.Exceptions;
+using LLama.Sampling;
 using LLama.Transformers;
 
 namespace LocalAIChat.Core;
@@ -55,7 +56,9 @@ public sealed class LlamaChatService : IChatService
         }
     }
 
-    public async IAsyncEnumerable<string> StreamReplyAsync(IReadOnlyList<ChatMessage> history,
+    public async IAsyncEnumerable<string> StreamReplyAsync(
+        IReadOnlyList<ChatMessage> history,
+        GenerationSettings? settings = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         if (_weights is null || _modelParams is null)
@@ -63,11 +66,17 @@ public sealed class LlamaChatService : IChatService
             throw new InvalidOperationException("No model is loaded. Call LoadModelAsync first.");
         }
 
-        var prompt = FormatPrompt(_weights, history);
+        settings ??= new GenerationSettings();
+
+        var prompt = FormatPrompt(_weights, history, settings.SystemPrompt);
         var executor = new StatelessExecutor(_weights, _modelParams);
         var inferenceParams = new InferenceParams
         {
-            MaxTokens = 1024,
+            MaxTokens = settings.MaxTokens,
+            SamplingPipeline = new DefaultSamplingPipeline
+            {
+                Temperature = settings.Temperature,
+            },
         };
 
         await foreach (var token in executor.InferAsync(prompt, inferenceParams, cancellationToken))
@@ -76,9 +85,18 @@ public sealed class LlamaChatService : IChatService
         }
     }
 
-    private static string FormatPrompt(LLamaWeights weights, IReadOnlyList<ChatMessage> history)
+    private static string FormatPrompt(
+        LLamaWeights weights,
+        IReadOnlyList<ChatMessage> history,
+        string systemPrompt)
     {
         var template = new LLamaTemplate(weights) { AddAssistant = true };
+
+        if (!string.IsNullOrWhiteSpace(systemPrompt) &&
+            !history.Any(m => m.Role == ChatRole.System))
+        {
+            template.Add("system", systemPrompt);
+        }
 
         foreach (var message in history)
         {
@@ -95,7 +113,6 @@ public sealed class LlamaChatService : IChatService
 
         return PromptTemplateTransformer.ToModelPrompt(template);
     }
-
     public void Dispose()
     {
         _weights?.Dispose();
