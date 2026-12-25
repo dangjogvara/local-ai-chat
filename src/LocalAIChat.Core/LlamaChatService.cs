@@ -35,13 +35,14 @@ public sealed class LlamaChatService : IChatService
             MainGpu = 0,
         };
 
+        _weights?.Dispose();
+        _weights = null;
+        _modelParams = null;
+
         // 3. Load asynchronously so we never freeze the UI thread
         try
         {
-            var weights = await LLamaWeights.LoadFromFileAsync(parameters, cancellationToken);
-
-            _weights?.Dispose();
-            _weights = weights;
+            _weights = await LLamaWeights.LoadFromFileAsync(parameters, cancellationToken);
             _modelParams = parameters;
         }
         catch (OperationCanceledException)
