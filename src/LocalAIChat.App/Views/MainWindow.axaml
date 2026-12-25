@@ -32,14 +32,71 @@
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="Auto,*,Auto" Margin="16" RowSpacing="12">
-        <TextBlock Grid.Row="0"
-                   Text="{Binding StatusMessage}"
-                   FontSize="12"
-                   Opacity="0.7"
-                   TextWrapping="Wrap" />
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16" RowSpacing="10">
+        <!-- Top toolbar: model picker, browse dialog, settings toggle, and status -->
+        <StackPanel Grid.Row="0" Spacing="6">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <ComboBox Grid.Column="0"
+                          HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding AvailableModels}"
+                          SelectedItem="{Binding SelectedModel}"
+                          IsEnabled="{Binding CanChangeModel}"
+                          PlaceholderText="Select a model..." />
+                <Button Grid.Column="1"
+                        Content="Browse..."
+                        Click="OnBrowseModelClick"
+                        IsEnabled="{Binding CanChangeModel}" />
+                <Button Grid.Column="2"
+                        Content="Settings"
+                        Command="{Binding ToggleSettingsCommand}" />
+            </Grid>
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       Opacity="0.7"
+                       TextWrapping="Wrap" />
+        </StackPanel>
 
-        <ScrollViewer Grid.Row="1">
+        <!-- Collapsible generation settings panel -->
+        <Border Grid.Row="1"
+                IsVisible="{Binding IsSettingsOpen}"
+                Background="#15808080"
+                CornerRadius="8"
+                Padding="12">
+            <StackPanel Spacing="10">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="System Prompt" FontWeight="SemiBold" FontSize="12" />
+                    <TextBox Text="{Binding SystemPrompt}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             MaxHeight="80" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock FontWeight="SemiBold" FontSize="12">
+                            <Run Text="Temperature: " />
+                            <Run Text="{Binding Temperature, StringFormat={}{0:F1}}" />
+                        </TextBlock>
+                        <Slider Minimum="0" Maximum="2"
+                                TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                Value="{Binding Temperature}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock FontWeight="SemiBold" FontSize="12">
+                            <Run Text="Max Tokens: " />
+                            <Run Text="{Binding MaxTokens}" />
+                        </TextBlock>
+                        <Slider Minimum="64" Maximum="4096"
+                                TickFrequency="64" IsSnapToTickEnabled="True"
+                                Value="{Binding MaxTokens}" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Chat message list -->
+        <ScrollViewer Grid.Row="2">
             <ItemsControl ItemsSource="{Binding Messages}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:MessageViewModel">
@@ -51,7 +108,8 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <!-- Message input and Send/Stop buttons -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBox x:Name="InputBox" Grid.Column="0"
                      Text="{Binding InputText}"
                      PlaceholderText="Type a message..."
@@ -63,7 +121,6 @@
                     Command="{Binding SendCommand}"
                     IsVisible="{Binding !IsReplying}"
                     VerticalAlignment="Bottom" />
-
             <Button Grid.Column="1"
                     Content="Stop"
                     Command="{Binding StopCommand}"
