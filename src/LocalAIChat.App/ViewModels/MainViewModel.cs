@@ -118,13 +118,30 @@ public partial class MainViewModel : ViewModelBase
 
     private void SaveSettings()
     {
-        if (_isInitializing) return;
+        if (TrySaveSettings() is { } error)
+        {
+            StatusMessage = error;
+        }
+    }
 
-        _settings.Save(new AppSettings(
-            SelectedModel?.Path,
-            SystemPrompt,
-            (float)Temperature,
-            MaxTokens));
+    /// <summary>Saves the settings. Returns an error message if that failed, otherwise null.</summary>
+    private string? TrySaveSettings()
+    {
+        if (_isInitializing) return null;
+
+        try
+        {
+            _settings.Save(new AppSettings(
+                SelectedModel?.Path,
+                SystemPrompt,
+                (float)Temperature,
+                MaxTokens));
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"Couldn't save settings: {ex.Message}";
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanSend))]
@@ -174,8 +191,19 @@ public partial class MainViewModel : ViewModelBase
     {
         if (_isInitializing || value is null) return;
 
-        SaveSettings();
-        _ = LoadModelAsync(value.Path);
+        _ = SaveAndLoadModelAsync(value.Path);
+    }
+
+    private async Task SaveAndLoadModelAsync(string modelPath)
+    {
+        var saveError = TrySaveSettings();
+        await LoadModelAsync(modelPath);
+
+        // Loading replaces StatusMessage, so add the save error afterwards
+        if (saveError is not null)
+        {
+            StatusMessage += $" ({saveError})";
+        }
     }
 
     public void InitializeModels(IEnumerable<string> modelPaths)
