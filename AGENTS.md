@@ -40,7 +40,8 @@ Work is tracked in GitHub issues and lands through pull requests.
 ## Hardware constraints
 
 - The GPU is **Intel**, not NVIDIA. Don't add CUDA-only or NVIDIA-specific dependencies or code paths.
-- The inference backend is **llama.cpp (Vulkan backend)** via `LLamaSharp` (`LLamaSharp` + `LLamaSharp.Backend.Vulkan.Linux`), using `.gguf` models. (Recorded in #1: ~114 tok/s on Qwen2.5-3B Q4_K_M with Xe2 `KHR_coopmat` active.)
+- The inference backend is **llama.cpp (Vulkan backend)** via `LLamaSharp` (`LLamaSharp` + `LLamaSharp.Backend.Vulkan.Linux` and `LLamaSharp.Backend.Vulkan.Windows`), using `.gguf` models. Keep all three packages on the same version. (Recorded in #1: ~114 tok/s on Qwen2.5-3B Q4_K_M with Xe2 `KHR_coopmat` active. Windows is about the same: ~120 tok/s.)
+- The app runs on Windows and Linux. In WSL2 the Vulkan backend can't see the B580 and falls back to the CPU, so don't measure GPU speed there.
 - Size models for 12 GB of VRAM.
 
 ## Don'ts
